@@ -16,6 +16,7 @@ import com.innowise.academy.auth_service.service.AuthService;
 import com.innowise.academy.auth_service.service.JwtService;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +53,7 @@ public class AuthServiceImpl implements AuthService {
 
         try {
             credentialRepository.save(credentialEntity);
-        } catch (RuntimeException e) {
+        } catch (DataIntegrityViolationException e) {
             userServiceClient.deleteUser(userServiceResponse.id());
             throw e;
         }
