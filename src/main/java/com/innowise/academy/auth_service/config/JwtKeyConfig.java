@@ -1,12 +1,11 @@
 package com.innowise.academy.auth_service.config;
 
 import com.innowise.academy.auth_service.exception.KeyGenerationException;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class JwtKeyConfig {

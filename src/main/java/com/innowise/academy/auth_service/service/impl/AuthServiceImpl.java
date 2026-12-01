@@ -25,71 +25,69 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private final CredentialRepository credentialRepository;
-    private final CredentialMapper credentialMapper;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-    private final UserServiceClient userServiceClient;
+  private final CredentialRepository credentialRepository;
+  private final CredentialMapper credentialMapper;
+  private final PasswordEncoder passwordEncoder;
+  private final JwtService jwtService;
+  private final UserServiceClient userServiceClient;
 
-    @Override
-    @Transactional
-    public void register(RegisterRequestDto dto) {
-        if (credentialRepository.existsByUsername(dto.username())) {
-            throw new UsernameTakenException(dto.username());
-        }
-
-        UserServiceResponseDto userServiceResponse = userServiceClient.createUser(
-                new UserServiceCreateRequestDto(
-                        dto.name(),
-                        dto.surname(),
-                        dto.birthDate(),
-                        dto.email())
-        );
-
-        CredentialEntity credentialEntity = credentialMapper.toEntity(dto);
-        credentialEntity.setPasswordHash(passwordEncoder.encode(dto.password()));
-        credentialEntity.setRole(Role.USER);
-        credentialEntity.setUserId(userServiceResponse.id());
-
-        try {
-            credentialRepository.save(credentialEntity);
-        } catch (DataIntegrityViolationException e) {
-            userServiceClient.deleteUser(userServiceResponse.id());
-            throw e;
-        }
-
+  @Override
+  @Transactional
+  public void register(RegisterRequestDto dto) {
+    if (credentialRepository.existsByUsername(dto.username())) {
+      throw new UsernameTakenException(dto.username());
     }
 
-    @Override
-    public TokenResponseDto login(LoginRequestDto dto) {
-        CredentialEntity credentialEntity = credentialRepository.findByUsername(dto.username())
-                .orElseThrow(InvalidCredentialsException::new);
+    UserServiceResponseDto userServiceResponse =
+        userServiceClient.createUser(
+            new UserServiceCreateRequestDto(
+                dto.name(), dto.surname(), dto.birthDate(), dto.email()));
 
-        if (!passwordEncoder.matches(dto.password(), credentialEntity.getPasswordHash())){
-            throw new InvalidCredentialsException();
-        }
+    CredentialEntity credentialEntity = credentialMapper.toEntity(dto);
+    credentialEntity.setPasswordHash(passwordEncoder.encode(dto.password()));
+    credentialEntity.setRole(Role.USER);
+    credentialEntity.setUserId(userServiceResponse.id());
 
-        String accessToken = jwtService.generateAccessToken(
-                credentialEntity.getUserId(),
-                credentialEntity.getRole().name());
+    try {
+      credentialRepository.save(credentialEntity);
+    } catch (DataIntegrityViolationException e) {
+      userServiceClient.deleteUser(userServiceResponse.id());
+      throw e;
+    }
+  }
 
-        String refreshToken = jwtService.generateRefreshToken(credentialEntity.getUserId());
+  @Override
+  public TokenResponseDto login(LoginRequestDto dto) {
+    CredentialEntity credentialEntity =
+        credentialRepository
+            .findByUsername(dto.username())
+            .orElseThrow(InvalidCredentialsException::new);
 
-        return new TokenResponseDto(accessToken,refreshToken);
+    if (!passwordEncoder.matches(dto.password(), credentialEntity.getPasswordHash())) {
+      throw new InvalidCredentialsException();
     }
 
-    @Override
-    public TokenResponseDto refresh(String refreshToken) {
-        Claims claims = jwtService.parseClaims(refreshToken);
-        Long userId = Long.valueOf(claims.getSubject());
+    String accessToken =
+        jwtService.generateAccessToken(
+            credentialEntity.getUserId(), credentialEntity.getRole().name());
 
-        CredentialEntity credentialEntity = credentialRepository.findByUserId(userId)
-                .orElseThrow(InvalidCredentialsException::new);
+    String refreshToken = jwtService.generateRefreshToken(credentialEntity.getUserId());
 
-        String accessToken = jwtService.generateAccessToken(
-                credentialEntity.getUserId(),
-                credentialEntity.getRole().name());
+    return new TokenResponseDto(accessToken, refreshToken);
+  }
 
-        return new TokenResponseDto(accessToken, refreshToken);
-    }
+  @Override
+  public TokenResponseDto refresh(String refreshToken) {
+    Claims claims = jwtService.parseClaims(refreshToken);
+    Long userId = Long.valueOf(claims.getSubject());
+
+    CredentialEntity credentialEntity =
+        credentialRepository.findByUserId(userId).orElseThrow(InvalidCredentialsException::new);
+
+    String accessToken =
+        jwtService.generateAccessToken(
+            credentialEntity.getUserId(), credentialEntity.getRole().name());
+
+    return new TokenResponseDto(accessToken, refreshToken);
+  }
 }

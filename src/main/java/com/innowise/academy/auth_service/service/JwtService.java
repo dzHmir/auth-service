@@ -4,9 +4,9 @@ import io.jsonwebtoken.Claims;
 
 public interface JwtService {
 
-    String generateAccessToken(Long userId, String role);
+  String generateAccessToken(Long userId, String role);
 
-    String generateRefreshToken(Long userId);
+  String generateRefreshToken(Long userId);
 
-    Claims parseClaims(String token);
+  Claims parseClaims(String token);
 }

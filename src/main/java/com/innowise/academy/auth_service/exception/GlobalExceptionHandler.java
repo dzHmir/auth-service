@@ -2,13 +2,12 @@ package com.innowise.academy.auth_service.exception;
 
 import com.innowise.academy.auth_service.dto.response.ErrorResponseDto;
 import io.jsonwebtoken.JwtException;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

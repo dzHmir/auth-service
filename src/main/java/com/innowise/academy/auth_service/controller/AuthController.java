@@ -19,21 +19,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthService authService;
+  private final AuthService authService;
 
-    @PostMapping("/register")
-    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequestDto dto) {
-        authService.register(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
-    }
+  @PostMapping("/register")
+  public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequestDto dto) {
+    authService.register(dto);
+    return ResponseEntity.status(HttpStatus.CREATED).build();
+  }
 
-    @PostMapping("/login")
-    public ResponseEntity<TokenResponseDto> login(@Valid @RequestBody LoginRequestDto dto){
-        return ResponseEntity.ok(authService.login(dto));
-    }
+  @PostMapping("/login")
+  public ResponseEntity<TokenResponseDto> login(@Valid @RequestBody LoginRequestDto dto) {
+    return ResponseEntity.ok(authService.login(dto));
+  }
 
-    @PostMapping("/refresh")
-    public ResponseEntity<TokenResponseDto> refresh(@Valid @RequestBody RefreshRequestDto dto){
-        return ResponseEntity.ok(authService.refresh(dto.refreshToken()));
-    }
+  @PostMapping("/refresh")
+  public ResponseEntity<TokenResponseDto> refresh(@Valid @RequestBody RefreshRequestDto dto) {
+    return ResponseEntity.ok(authService.refresh(dto.refreshToken()));
+  }
 }

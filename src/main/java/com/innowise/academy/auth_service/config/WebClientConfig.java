@@ -8,13 +8,11 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientConfig {
 
-    @Value("${app.user-service.base-url}")
-    private String userServiceBaseUrl;
+  @Value("${app.user-service.base-url}")
+  private String userServiceBaseUrl;
 
-    @Bean
-    public WebClient userServiceWebClient(){
-        return WebClient.builder()
-                .baseUrl(userServiceBaseUrl)
-                .build();
-    }
+  @Bean
+  public WebClient userServiceWebClient() {
+    return WebClient.builder().baseUrl(userServiceBaseUrl).build();
+  }
 }
