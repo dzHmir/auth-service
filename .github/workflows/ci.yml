@@ -38,6 +38,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:postgresql://localhost:5432/auth_service
       DB_USERNAME: auth_user
       DB_PASSWORD: auth_pass
