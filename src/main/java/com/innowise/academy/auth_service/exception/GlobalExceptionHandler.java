@@ -12,31 +12,30 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(UsernameTakenException.class)
-    public ResponseEntity<ErrorResponseDto> handleUsernameTaken(UsernameTakenException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponseDto(e.getMessage()));
-    }
+  @ExceptionHandler(UsernameTakenException.class)
+  public ResponseEntity<ErrorResponseDto> handleUsernameTaken(UsernameTakenException e) {
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponseDto(e.getMessage()));
+  }
 
-    @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<ErrorResponseDto> handleInvalidCredentials(InvalidCredentialsException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponseDto(e.getMessage()));
-    }
+  @ExceptionHandler(InvalidCredentialsException.class)
+  public ResponseEntity<ErrorResponseDto> handleInvalidCredentials(InvalidCredentialsException e) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(new ErrorResponseDto(e.getMessage()));
+  }
 
-    @ExceptionHandler(JwtException.class)
-    public ResponseEntity<ErrorResponseDto> handleJwtException(JwtException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponseDto("Invalid or expired token"));
-    }
+  @ExceptionHandler(JwtException.class)
+  public ResponseEntity<ErrorResponseDto> handleJwtException(JwtException e) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(new ErrorResponseDto("Invalid or expired token"));
+  }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponseDto> handleValidation(MethodArgumentNotValidException e) {
-        String message = e.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .collect(Collectors.joining(", "));
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ErrorResponseDto> handleValidation(MethodArgumentNotValidException e) {
+    String message =
+        e.getBindingResult().getFieldErrors().stream()
+            .map(error -> error.getField() + ": " + error.getDefaultMessage())
+            .collect(Collectors.joining(", "));
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponseDto(message));
-    }
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponseDto(message));
+  }
 }

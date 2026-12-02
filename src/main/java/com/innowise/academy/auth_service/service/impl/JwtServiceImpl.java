@@ -7,10 +7,12 @@ import java.security.KeyPair;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class JwtServiceImpl implements JwtService {
 
     private final KeyPair keyPair;
@@ -20,10 +22,6 @@ public class JwtServiceImpl implements JwtService {
 
     @Value("${app.jwt.refresh-token-expiration-days}")
     private long refreshTokenExpirationDays;
-
-    public JwtServiceImpl(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
 
     @Override
     public String generateAccessToken(Long userId, String role) {
