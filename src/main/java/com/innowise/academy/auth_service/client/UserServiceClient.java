@@ -2,29 +2,18 @@ package com.innowise.academy.auth_service.client;
 
 import com.innowise.academy.auth_service.dto.request.UserServiceCreateRequestDto;
 import com.innowise.academy.auth_service.dto.response.UserServiceResponseDto;
-import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
-@Component
-public class UserServiceClient {
+@FeignClient(name = "user-service", url = "${app.user-service.base-url}")
+public interface UserServiceClient {
 
-  private final WebClient webClient;
+  @PostMapping("/api/users")
+  UserServiceResponseDto createUser(@RequestBody UserServiceCreateRequestDto requestDto);
 
-  public UserServiceClient(WebClient userServiceWebClient) {
-    this.webClient = userServiceWebClient;
-  }
-
-  public UserServiceResponseDto createUser(UserServiceCreateRequestDto requestDto) {
-    return webClient
-        .post()
-        .uri("/api/users")
-        .bodyValue(requestDto)
-        .retrieve()
-        .bodyToMono(UserServiceResponseDto.class)
-        .block();
-  }
-
-  public void deleteUser(Long userId) {
-    webClient.delete().uri("/api/users/{id}", userId).retrieve().toBodilessEntity().block();
-  }
+  @DeleteMapping("/api/users/{id}")
+  void deleteUser(@PathVariable("id") Long userId);
 }
