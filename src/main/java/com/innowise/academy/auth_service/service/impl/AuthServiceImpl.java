@@ -19,7 +19,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +31,6 @@ public class AuthServiceImpl implements AuthService {
   private final UserServiceClient userServiceClient;
 
   @Override
-  @Transactional
   public void register(RegisterRequestDto dto) {
     if (credentialRepository.existsByUsername(dto.username())) {
       throw new UsernameTakenException(dto.username());
@@ -49,7 +47,7 @@ public class AuthServiceImpl implements AuthService {
     credentialEntity.setUserId(userServiceResponse.id());
 
     try {
-      credentialRepository.save(credentialEntity);
+      credentialRepository.saveAndFlush(credentialEntity);
     } catch (DataIntegrityViolationException e) {
       userServiceClient.deleteUser(userServiceResponse.id());
       throw e;
