@@ -48,8 +48,7 @@ class JwtServiceImplTest {
     String token = jwtService.generateAccessToken(userId, role);
     Claims claims = jwtService.parseClaims(token);
 
-    Instant expectedExpiration =
-        beforeGeneration.plusSeconds(ACCESS_TOKEN_EXPIRATION_MINUTES * 60);
+    Instant expectedExpiration = beforeGeneration.plusSeconds(ACCESS_TOKEN_EXPIRATION_MINUTES * 60);
 
     assertEquals(String.valueOf(userId), claims.getSubject());
     assertEquals(role, claims.get("role"));

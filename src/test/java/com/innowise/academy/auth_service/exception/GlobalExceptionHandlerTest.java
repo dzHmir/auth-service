@@ -65,8 +65,7 @@ class GlobalExceptionHandlerTest {
         globalExceptionHandler.handleKeyGeneration(exception);
 
     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-    assertEquals(
-        "Failed to generate RSA key pair for JWT signing", response.getBody().message());
+    assertEquals("Failed to generate RSA key pair for JWT signing", response.getBody().message());
   }
 
   @Test
