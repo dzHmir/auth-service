@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.innowise.academy.auth_service.dto.response.ErrorResponseDto;
+import feign.FeignException;
 import io.jsonwebtoken.ExpiredJwtException;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,6 +67,18 @@ class GlobalExceptionHandlerTest {
 
     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     assertEquals("Failed to generate RSA key pair for JWT signing", response.getBody().message());
+  }
+
+  @Test
+  void handleFeignException_shouldReturnBadGateway_withGenericMessage() {
+    FeignException exception = mock(FeignException.class);
+
+    ResponseEntity<ErrorResponseDto> response = globalExceptionHandler.handleFeignException(exception);
+
+    assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
+    assertEquals(
+        "User service is currently unavailable, please try again later",
+        response.getBody().message());
   }
 
   @Test
