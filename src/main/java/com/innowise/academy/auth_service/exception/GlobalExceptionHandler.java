@@ -29,6 +29,12 @@ public class GlobalExceptionHandler {
         .body(new ErrorResponseDto("Invalid or expired token"));
   }
 
+  @ExceptionHandler(KeyGenerationException.class)
+  public ResponseEntity<ErrorResponseDto> handleKeyGeneration(KeyGenerationException e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(new ErrorResponseDto(e.getMessage()));
+  }
+
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ErrorResponseDto> handleValidation(MethodArgumentNotValidException e) {
     String message =
