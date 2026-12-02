@@ -1,6 +1,7 @@
 package com.innowise.academy.auth_service.exception;
 
 import com.innowise.academy.auth_service.dto.response.ErrorResponseDto;
+import feign.FeignException;
 import io.jsonwebtoken.JwtException;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponseDto> handleKeyGeneration(KeyGenerationException e) {
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
         .body(new ErrorResponseDto(e.getMessage()));
+  }
+
+  @ExceptionHandler(FeignException.class)
+  public ResponseEntity<ErrorResponseDto> handleFeignException(FeignException e) {
+    return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+        .body(new ErrorResponseDto(ErrorCode.USER_SERVICE_UNAVAILABLE.format()));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
